@@ -47,7 +47,7 @@
       }
     }
 
-    /* Calm Ambient Brand Gradient with Diagnostic Silhouettes */
+    /* Calm, Studio-Grade Brand Showcase Panel */
     .brand-hero-panel {
       position: relative;
       background-color: var(--surface-subtle);
@@ -63,12 +63,10 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 80% 60% at 15% 20%, rgba(13, 148, 136, 0.10) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 85% 80%, rgba(45, 212, 191, 0.07) 0%, transparent 55%),
-        radial-gradient(ellipse 40% 40% at 70% 10%, rgba(13, 148, 136, 0.05) 0%, transparent 50%);
+        radial-gradient(ellipse 70% 50% at 20% 25%, rgba(13, 148, 136, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 75%, rgba(13, 148, 136, 0.04) 0%, transparent 50%);
       pointer-events: none;
       z-index: 1;
-      animation: subtleShift 18s ease-in-out infinite alternate;
     }
 
     .brand-geo-grid {
@@ -78,83 +76,6 @@
       height: 100%;
       pointer-events: none;
       z-index: 2;
-    }
-
-    @keyframes subtleShift {
-      0% { transform: scale(1) translate(0, 0); }
-      100% { transform: scale(1.05) translate(12px, -8px); }
-    }
-
-    /* Floating Diagnostic Silhouettes */
-    .diag-silhouettes {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-      opacity: 0.45;
-    }
-
-    .diag-float-1 {
-      position: absolute;
-      top: 15%;
-      right: 12%;
-      animation: floatSlow 24s ease-in-out infinite;
-    }
-
-    .diag-float-2 {
-      position: absolute;
-      bottom: 22%;
-      left: 8%;
-      animation: floatSlow 28s ease-in-out infinite reverse;
-    }
-
-    .diag-float-3 {
-      position: absolute;
-      top: 55%;
-      right: 25%;
-      animation: floatSlow 20s ease-in-out infinite 3s;
-    }
-
-    @keyframes floatSlow {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(-14px, -18px) rotate(4deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
-    }
-
-    /* ECG Rhythm Pulse Line */
-    .ecg-track {
-      position: absolute;
-      bottom: 40px;
-      left: 0;
-      right: 0;
-      height: 60px;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0.35;
-    }
-
-    .ecg-path {
-      stroke-dasharray: 600;
-      stroke-dashoffset: 600;
-      animation: ecgSweep 8s linear infinite;
-    }
-
-    @keyframes ecgSweep {
-      0% { stroke-dashoffset: 600; opacity: 0; }
-      15% { opacity: 0.6; }
-      85% { opacity: 0.6; }
-      100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-
-    .animation-paused * {
-      animation-play-state: paused !important;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .brand-bg-pattern, .brand-geo-grid, .diag-float-1, .diag-float-2, .diag-float-3, .ecg-path {
-        animation: none !important;
-      }
     }
 
     /* Auth Card Form Wrap */
@@ -225,11 +146,7 @@
           <line x1="80" y1="200" x2="120" y2="220" stroke="var(--accent)" stroke-width="0.6"/>
           <line x1="80" y1="240" x2="120" y2="260" stroke="var(--accent)" stroke-width="0.6"/>
         </g>
-        <!-- Large diagnostic circle accent -->
-        <circle cx="480" cy="200" r="140" fill="none" stroke="var(--accent)" stroke-width="0.6" opacity="0.12"/>
-        <circle cx="480" cy="200" r="100" fill="none" stroke="var(--accent)" stroke-width="0.4" opacity="0.1"/>
-        <circle cx="480" cy="200" r="60" fill="var(--accent)" opacity="0.04"/>
-        <!-- Cross/plus diagnostic markers -->
+        <!-- Cross/plus diagnostic precision markers -->
         <g opacity="0.15" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round">
           <line x1="160" y1="680" x2="160" y2="700"/>
           <line x1="150" y1="690" x2="170" y2="690"/>
@@ -238,39 +155,12 @@
           <line x1="60" y1="420" x2="60" y2="436"/>
           <line x1="52" y1="428" x2="68" y2="428"/>
         </g>
-        <!-- Scan line -->
+        <!-- Fine technical grid line -->
         <line x1="0" y1="450" x2="600" y2="450" stroke="var(--accent)" stroke-width="0.4" stroke-dasharray="8 16" opacity="0.12"/>
       </svg>
 
-      <!-- Shockwave Concentric Wave Canvas -->
-      <canvas id="shockwave-canvas" style="position: absolute; inset: 0; pointer-events: none; z-index: 2; width: 100%; height: 100%;"></canvas>
-
-      <!-- Floating Diagnostic Silhouettes -->
-      <div class="diag-silhouettes" aria-hidden="true">
-        <!-- Floating droplet silhouette -->
-        <svg class="diag-float-1" width="48" height="64" viewBox="0 0 48 64" fill="none">
-          <path d="M24 4 C24 4, 6 28, 6 42 A18 18 0 0 0 42 42 C42 28, 24 4, 24 4 Z" fill="var(--accent)" opacity="0.12"/>
-        </svg>
-        <!-- Floating specimen tube silhouette -->
-        <svg class="diag-float-2" width="40" height="90" viewBox="0 0 40 90" fill="none">
-          <rect x="10" y="8" width="20" height="60" rx="10" stroke="var(--accent)" stroke-width="2" opacity="0.18" fill="var(--accent-subtle)"/>
-          <line x1="6" y1="8" x2="34" y2="8" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.25"/>
-          <path d="M12 45 Q20 42 28 45 L28 60 C28 65 24 68 20 68 C16 68 12 65 12 60 Z" fill="var(--accent)" opacity="0.15"/>
-        </svg>
-        <!-- Soft cellular orb -->
-        <svg class="diag-float-3" width="70" height="70" viewBox="0 0 70 70" fill="none">
-          <circle cx="35" cy="35" r="28" fill="var(--accent-subtle)" opacity="0.35"/>
-          <circle cx="35" cy="35" r="16" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.2"/>
-        </svg>
-      </div>
-
-      <!-- Soft ECG Rhythm Pulse Line -->
-      <svg class="ecg-track" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
-        <path class="ecg-path" d="M0 30 L180 30 L195 12 L205 52 L218 8 L228 44 L238 30 L380 30 L395 12 L405 52 L418 8 L428 44 L438 30 L600 30" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-
-      <!-- Top Brand Identifier with Subtle Entrance Animation -->
-      <div class="relative z-10 flex items-center gap-3 labline-logo-animated">
+      <!-- Top Brand Identifier -->
+      <div class="relative z-10 flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="160" height="40" fill="none" class="labline-logo-full" aria-label="LabLine Logo">
           <g transform="translate(0, -2)">
             <ellipse cx="20" cy="38" rx="12" ry="2" fill="var(--logo-shadow, rgba(15, 23, 42, 0.08))" />
@@ -521,7 +411,6 @@
 
   <!-- Core Scripts -->
   <script src="js/shared.js"></script>
-  <script src="js/shockwave.js"></script>
   <script>
     let activeRole = 'patient';
     let authMode = 'login'; // 'login' | 'signup'
@@ -768,16 +657,9 @@
           const userRole = (user.role || activeRole).toLowerCase();
           const dest = roleMap[userRole] ? roleMap[userRole].url : roleMap[activeRole].url;
 
-          // Signature shockwave transition
-          if (window.triggerLoginShockwave) {
-            window.triggerLoginShockwave(() => {
-              window.location.href = dest;
-            });
-          } else {
-            setTimeout(() => {
-              window.location.href = dest;
-            }, 350);
-          }
+          setTimeout(() => {
+            window.location.href = dest;
+          }, 300);
         } catch (err) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalHtml;
@@ -818,18 +700,6 @@
         sessionStorage.removeItem('labline_auth_error');
         showToast(authErr, 'warning');
       }
-
-      // Pause dynamic background animations when tab is hidden
-      document.addEventListener('visibilitychange', () => {
-        const brandPanel = document.querySelector('.brand-hero-panel');
-        if (brandPanel) {
-          if (document.hidden) {
-            brandPanel.classList.add('animation-paused');
-          } else {
-            brandPanel.classList.remove('animation-paused');
-          }
-        }
-      });
     });
   </script>
 </body>
