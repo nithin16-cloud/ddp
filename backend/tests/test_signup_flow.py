@@ -47,17 +47,27 @@ def test_public_signup_flow():
     assert pat_data["user"]["role"] == "patient"
     assert pat_data["user"]["name"] == "Sarah Connor"
 
-    # 3. Technician signup succeeds (201 Created)
+    # 3. Technician signup is rejected via public sign-up (403 Forbidden)
     tech_signup = client.post("/auth/signup", json={
         "name": "Dr. Alex Murphy",
         "email": tech_email,
         "password": "ClinicalPass123!",
         "role": "technician"
     })
-    assert tech_signup.status_code == 201, tech_signup.text
-    tech_data = tech_signup.json()
-    assert "access_token" in tech_data
-    assert tech_data["user"]["role"] == "technician"
+    assert tech_signup.status_code == 403, tech_signup.text
+    assert "Technician accounts cannot be registered" in tech_signup.json()["detail"]
+
+    # 3b. Logging in with an unregistered email does NOT auto-create an account (401)
+    unreg_login = client.post("/auth/login", json={
+        "email": "unregistered_user_check@example.com",
+        "password": "SomePassword123!"
+    })
+    assert unreg_login.status_code == 401
+    db_chk = SessionLocal()
+    assert db_chk.query(User).filter(User.email == "unregistered_user_check@example.com").first() is None
+    db_chk.query(UserActivity).filter(UserActivity.user_email == "unregistered_user_check@example.com").delete()
+    db_chk.commit()
+    db_chk.close()
 
     # 4. Duplicate email signup fails (400 Bad Request)
     dup_res = client.post("/auth/signup", json={

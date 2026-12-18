@@ -25,20 +25,25 @@ def signup(payload: UserSignup, request: Request, db: Session = Depends(get_db))
     ip, ua = _extract_client_info(request)
     clean_email = payload.email.strip().lower()
 
-    # Disallow registration as administrator through public sign-up
-    if payload.role == UserRole.admin:
+    # Disallow public registration as administrator or technician (Patient/User sign-up only)
+    if payload.role in (UserRole.admin, UserRole.technician):
         fail_act = UserActivity(
             user_email=clean_email,
-            role="admin",
+            role=payload.role.value,
             event_type="Failed login",
             ip_address=ip,
             user_agent=ua
         )
         db.add(fail_act)
         db.commit()
+        detail_msg = (
+            "Administrator accounts cannot be registered via public sign-up."
+            if payload.role == UserRole.admin
+            else "Technician accounts cannot be registered via public sign-up."
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Administrator accounts cannot be registered via public sign-up."
+            detail=detail_msg
         )
 
     # Check for existing user case-insensitively
@@ -86,53 +91,22 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
 
     user = db.query(User).filter(func.lower(User.email) == clean_email).first()
 
-    # If user does not exist and it is not an admin/tech credential attempt,
-    # auto-provision as a patient
     if not user:
-        if clean_email not in (settings.ADMIN_EMAIL.lower(), settings.TECH_EMAIL.lower()):
-            try:
-                user = User(
-                    name=clean_email.split("@")[0].replace(".", " ").replace("_", " ").title(),
-                    email=clean_email,
-                    hashed_password=hash_password(payload.password),
-                    role=UserRole.patient,
-                )
-                db.add(user)
-                db.commit()
-                db.refresh(user)
-            except IntegrityError:
-                db.rollback()
-                user = db.query(User).filter(func.lower(User.email) == clean_email).first()
-
-            if user:
-                existing_signup_act = db.query(UserActivity).filter(
-                    func.lower(UserActivity.user_email) == clean_email,
-                    UserActivity.event_type == "Signed up"
-                ).first()
-                if not existing_signup_act:
-                    signup_act = UserActivity(
-                        user_email=clean_email,
-                        role="patient",
-                        event_type="Signed up",
-                        ip_address=ip,
-                        user_agent=ua,
-                    )
-                    db.add(signup_act)
-                    db.commit()
-        else:
-            # Failed staff login attempt
-            fail_act = UserActivity(
-                user_email=clean_email,
-                role="admin" if clean_email == settings.ADMIN_EMAIL.lower() else "technician",
-                event_type="Failed login",
-                ip_address=ip,
-                user_agent=ua,
-            )
-            db.add(fail_act)
-            db.commit()
-            raise HTTPException(status_code=401, detail="Incorrect email or password")
-
-    if not user:
+        inferred_role = (
+            "admin"
+            if clean_email == settings.ADMIN_EMAIL.lower()
+            else ("technician" if clean_email == settings.TECH_EMAIL.lower() else "patient")
+        )
+        fail_act = UserActivity(
+            user_email=clean_email,
+            role=inferred_role,
+            event_type="Failed login",
+            ip_address=ip,
+            user_agent=ua,
+            created_at=datetime.now(timezone.utc)
+        )
+        db.add(fail_act)
+        db.commit()
         raise HTTPException(status_code=401, detail="Incorrect email or password")
 
     # Verify password
