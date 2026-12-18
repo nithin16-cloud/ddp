@@ -31,12 +31,16 @@ class Settings:
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
     # Initial Administrator Account
-    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL") or os.getenv("LABLINE_ADMIN_EMAIL") or "nithin@gmail.com"
+    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL") or os.getenv("LABLINE_ADMIN_EMAIL") or "nithinshetty1166@gmail.com"
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD") or os.getenv("LABLINE_ADMIN_PASSWORD") or "12345678"
 
     # Initial Technician Account
-    TECH_EMAIL: str = os.getenv("TECH_EMAIL") or os.getenv("LABLINE_TECH_EMAIL") or "yashas@gmail.com"
+    TECH_EMAIL: str = os.getenv("TECH_EMAIL") or os.getenv("LABLINE_TECH_EMAIL") or "yashasrao67@gmail.com"
     TECH_PASSWORD: str = os.getenv("TECH_PASSWORD") or os.getenv("LABLINE_TECH_PASSWORD") or "12345678"
+
+    # Initial Patient / User Account
+    PATIENT_EMAIL: str = os.getenv("PATIENT_EMAIL") or os.getenv("LABLINE_PATIENT_EMAIL") or "arya16@gmail.com"
+    PATIENT_PASSWORD: str = os.getenv("PATIENT_PASSWORD") or os.getenv("LABLINE_PATIENT_PASSWORD") or "12345678"
 
     # CORS Allowed Origins
     DEV_ORIGINS: List[str] = [

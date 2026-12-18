@@ -7,6 +7,7 @@ from database import SessionLocal
 from models import User, UserRole, UserActivity
 from services.seed_service import seed_initial_data
 from utils.tz import format_ist, IST_TIMEZONE
+from config import settings
 
 client = TestClient(app)
 
@@ -77,7 +78,7 @@ def test_ist_timestamp_events_and_users_directory():
     db.close()
 
     # Step 5: Login as Admin to query User Data endpoints
-    admin_login = client.post("/auth/login", json={"email": "nithin@gmail.com", "password": "12345678"})
+    admin_login = client.post("/auth/login", json={"email": settings.ADMIN_EMAIL, "password": settings.ADMIN_PASSWORD})
     assert admin_login.status_code == 200, admin_login.text
     admin_token = admin_login.json()["access_token"]
     admin_headers = {"Authorization": f"Bearer {admin_token}"}

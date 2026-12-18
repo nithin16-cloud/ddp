@@ -10,8 +10,7 @@
   <script>
     (function() {
       const saved = localStorage.getItem('labline_theme');
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+      const theme = saved === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
@@ -329,7 +328,7 @@
           <!-- Email Address Field -->
           <div class="app-input-group">
             <label for="input-email" class="app-input-label">Email Address</label>
-            <input type="email" id="input-email" required placeholder="patient@example.com" class="app-input" autocomplete="email" />
+            <input type="email" id="input-email" required placeholder="user@gmail.com" class="app-input" autocomplete="email" />
           </div>
 
           <!-- Password Field with Show/Hide Toggle -->
@@ -418,17 +417,17 @@
     const roleMap = {
       patient: {
         title: 'Patient',
-        emailPlaceholder: 'patient@example.com',
+        emailPlaceholder: 'user@gmail.com',
         url: 'patient/catalog.html'
       },
       technician: {
         title: 'Technician',
-        emailPlaceholder: 'yashas@gmail.com',
+        emailPlaceholder: 'technician@gmail.com',
         url: 'technician/queue.html'
       },
       admin: {
         title: 'Administrator',
-        emailPlaceholder: 'nithin@gmail.com',
+        emailPlaceholder: 'admin@gmail.com',
         url: 'admin/dashboard.html'
       }
     };

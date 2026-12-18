@@ -4,6 +4,7 @@ from main import app
 from database import SessionLocal
 from models import User, UserRole, UserActivity
 from services.seed_service import seed_initial_data
+from config import settings
 
 client = TestClient(app)
 
@@ -143,7 +144,7 @@ def test_multi_tap_and_deduplication():
     db.close()
 
     # 4. In Admin portal: Verify that /admin/user-data/users shows strictly 1 particular user row
-    admin_res = client.post("/auth/login", json={"email": "nithin@gmail.com", "password": "12345678"})
+    admin_res = client.post("/auth/login", json={"email": settings.ADMIN_EMAIL, "password": settings.ADMIN_PASSWORD})
     assert admin_res.status_code == 200
     admin_token = admin_res.json()["access_token"]
     admin_headers = {"Authorization": f"Bearer {admin_token}"}

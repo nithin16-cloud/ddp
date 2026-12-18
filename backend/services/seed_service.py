@@ -32,55 +32,65 @@ def seed_initial_data():
 
     db: Session = SessionLocal()
     try:
-        # ── TASK 1: Purge obsolete demo accounts and credentials ───────────────────
-        old_demo_emails = ["admin@labline.com", "yashasrao@gmail.com"]
-        for old_email in old_demo_emails:
-            old_u = db.query(models.User).filter(models.User.email == old_email).first()
-            if old_u:
-                db.delete(old_u)
-        
-        # Purge legacy demo names
-        demo_names = ["Nitish Kumar", "Varshith Gowda", "Aryan Sharma"]
-        for d_name in demo_names:
-            legacy_users = db.query(models.User).filter(models.User.name.like(f"%{d_name}%")).all()
-            for lu in legacy_users:
-                if lu.email not in (settings.ADMIN_EMAIL, settings.TECH_EMAIL, "nithin@gmail.com", "nithinshetty1166@gmail.com"):
-                    db.delete(lu)
-        db.commit()
-
-        # ── TASK 2: Ensure Administrator & Technician accounts exist ──────────────
-        admin_emails = list({settings.ADMIN_EMAIL, "nithin@gmail.com", "nithinshetty1166@gmail.com"})
+        # ── TASK 1: Purge obsolete demo/legacy accounts and wipe old credentials ──
+        admin_email = settings.ADMIN_EMAIL.strip().lower()
         admin_pass = settings.ADMIN_PASSWORD
-        tech_email = settings.TECH_EMAIL
+        tech_email = settings.TECH_EMAIL.strip().lower()
         tech_pass = settings.TECH_PASSWORD
+        patient_email = settings.PATIENT_EMAIL.strip().lower()
+        patient_pass = settings.PATIENT_PASSWORD
 
-        # Provision/update administrator accounts
-        for adm_email in admin_emails:
-            adm_user = db.query(models.User).filter(models.User.email == adm_email).first()
-            if not adm_user:
-                adm_user = models.User(
-                    name="System Administrator",
-                    email=adm_email,
-                    hashed_password=hash_password(admin_pass),
-                    role=models.UserRole.admin,
-                    phone="+91 98450 11223",
-                    station="Central Diagnostic Laboratory"
-                )
-                db.add(adm_user)
-                db.commit()
-                logger.info(f"Provisioned administrator account for {adm_email}.")
-            else:
-                adm_user.role = models.UserRole.admin
-                adm_user.name = "System Administrator"
-                if not verify_password(admin_pass, adm_user.hashed_password):
-                    adm_user.hashed_password = hash_password(admin_pass)
-                db.commit()
+        legacy_emails = [
+            "admin@labline.com",
+            "yashasrao@gmail.com",
+            "nithin@gmail.com",
+            "yashas@gmail.com",
+        ]
+        demo_names = ["Nitish Kumar", "Varshith Gowda", "Aryan Sharma"]
 
-        # 2. Technician Account
+        has_legacy_email = db.query(models.User).filter(
+            models.User.email.in_(legacy_emails)
+        ).first() is not None
+        has_legacy_name = any(
+            db.query(models.User).filter(models.User.name.like(f"%{d_name}%")).first() is not None
+            for d_name in demo_names
+        )
+
+        if has_legacy_email or has_legacy_name:
+            # Wipe all previous user credentials cleanly (detaching bookings to preserve medical records)
+            db.query(models.Booking).update({models.Booking.user_id: None}, synchronize_session=False)
+            db.query(models.UserActivity).delete(synchronize_session=False)
+            db.query(models.User).delete(synchronize_session=False)
+            db.commit()
+            logger.info("Wiped obsolete user credentials prior to 3-module provisioning.")
+
+        # ── TASK 2: Ensure the 3 authorized module accounts exist ─────────────────
+        # 1. Administrator Account (nithinshetty1166@gmail.com)
+        adm_user = db.query(models.User).filter(models.User.email == admin_email).first()
+        if not adm_user:
+            adm_user = models.User(
+                name="System Administrator",
+                email=admin_email,
+                hashed_password=hash_password(admin_pass),
+                role=models.UserRole.admin,
+                phone="+91 98450 11223",
+                station="Central Diagnostic Laboratory"
+            )
+            db.add(adm_user)
+            db.commit()
+            logger.info(f"Provisioned administrator account for {admin_email}.")
+        else:
+            adm_user.role = models.UserRole.admin
+            adm_user.name = "System Administrator"
+            if not verify_password(admin_pass, adm_user.hashed_password):
+                adm_user.hashed_password = hash_password(admin_pass)
+            db.commit()
+
+        # 2. Technician Account (yashasrao67@gmail.com)
         tech_user = db.query(models.User).filter(models.User.email == tech_email).first()
         if not tech_user:
             tech_user = models.User(
-                name="Lead Technologist (Yashas)",
+                name="Lead Technologist (Yashas Rao)",
                 email=tech_email,
                 hashed_password=hash_password(tech_pass),
                 role=models.UserRole.technician,
@@ -92,26 +102,38 @@ def seed_initial_data():
             logger.info(f"Provisioned technician account for {tech_email}.")
         else:
             tech_user.role = models.UserRole.technician
-            tech_user.name = "Lead Technologist (Yashas)"
+            tech_user.name = "Lead Technologist (Yashas Rao)"
             if not verify_password(tech_pass, tech_user.hashed_password):
                 tech_user.hashed_password = hash_password(tech_pass)
             db.commit()
 
-        # Delete any unrecognized administrator accounts
+        # 3. Patient / User Account (arya16@gmail.com)
+        pat_user = db.query(models.User).filter(models.User.email == patient_email).first()
+        if not pat_user:
+            pat_user = models.User(
+                name="Arya",
+                email=patient_email,
+                hashed_password=hash_password(patient_pass),
+                role=models.UserRole.patient,
+                phone="+91 98450 77889",
+            )
+            db.add(pat_user)
+            db.commit()
+            logger.info(f"Provisioned patient account for {patient_email}.")
+        else:
+            pat_user.role = models.UserRole.patient
+            if not verify_password(patient_pass, pat_user.hashed_password):
+                pat_user.hashed_password = hash_password(patient_pass)
+            db.commit()
+
+        # Delete any unrecognized administrator accounts so only admin_email remains
         other_admins = db.query(models.User).filter(
             models.User.role == models.UserRole.admin,
-            models.User.email.notin_(admin_emails)
+            models.User.email != admin_email
         ).all()
         for oa in other_admins:
+            db.query(models.Booking).filter(models.Booking.user_id == oa.id).update({models.Booking.user_id: None})
             db.delete(oa)
-
-        # Ensure single technician: delete any other technician accounts
-        other_techs = db.query(models.User).filter(
-            models.User.role == models.UserRole.technician,
-            models.User.email != tech_email
-        ).all()
-        for ot in other_techs:
-            db.delete(ot)
 
         db.commit()
 

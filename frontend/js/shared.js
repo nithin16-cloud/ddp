@@ -675,19 +675,7 @@ function switchPortalRole(role) {
   if (isAllowed) {
     window.location.href = targetPath;
   } else {
-    const targetDemo = demoAccounts[role];
-    if (targetDemo) {
-      showToast(`Switching to Demo ${role.toUpperCase()} workspace (${targetDemo.name})...`, 'info');
-      LabStore.login(targetDemo.email, targetDemo.password)
-        .then(() => {
-          setTimeout(() => { window.location.href = targetPath; }, 300);
-        })
-        .catch(() => {
-          showToast(`Access Restricted: Signed in as ${userRole.toUpperCase()}. Please sign in with an authorized account for ${role.toUpperCase()} access.`, 'warning');
-        });
-    } else {
-      showToast(`Access Restricted: Signed in as ${userRole.toUpperCase()}. Please sign in with an authorized account for ${role.toUpperCase()} access.`, 'warning');
-    }
+    showToast(`Access Restricted: Signed in as ${userRole.toUpperCase()}. Please sign in with an authorized account for ${role.toUpperCase()} access.`, 'warning');
   }
 }
 

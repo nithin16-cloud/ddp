@@ -19,7 +19,7 @@ def test_user_deletion_workflow():
     admin_headers = {"Authorization": f"Bearer {admin_token}"}
 
     # 2. Login as Technician
-    tech_res = client.post("/auth/login", json={"email": "yashas@gmail.com", "password": "12345678"})
+    tech_res = client.post("/auth/login", json={"email": settings.TECH_EMAIL, "password": settings.TECH_PASSWORD})
     assert tech_res.status_code == 200, tech_res.text
     tech_token = tech_res.json()["access_token"]
     tech_headers = {"Authorization": f"Bearer {tech_token}"}
