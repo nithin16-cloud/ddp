@@ -125,12 +125,12 @@
       <div class="clinical-card p-4 sm:p-5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-mono text-[var(--text-muted)] uppercase font-bold">Total Platform Revenue</span>
-          <span class="badge-status badge-success">+22.4% MoM</span>
+          <span class="badge-status badge-success" id="kpi-rev-badge">Live</span>
         </div>
         <div class="font-bold text-2xl sm:text-3xl text-[var(--text-primary)]" id="kpi-revenue">
-          ₹3,700
+          --
         </div>
-        <p class="text-[11px] text-[var(--text-secondary)]">Razorpay / UPI Collections</p>
+        <p class="text-[11px] text-[var(--text-secondary)]">Verified Payments Collected</p>
       </div>
 
       <div class="clinical-card p-4 sm:p-5 space-y-2">
@@ -139,7 +139,7 @@
           <span class="badge-status badge-info">Active</span>
         </div>
         <div class="font-bold text-2xl sm:text-3xl text-[var(--accent)]" id="kpi-active">
-          3 Samples
+          --
         </div>
         <p class="text-[11px] text-[var(--text-secondary)]">In-transit &amp; on analyzers</p>
       </div>
@@ -149,21 +149,21 @@
           <span class="text-[10px] font-mono text-[var(--text-muted)] uppercase font-bold">Home Pickup Ratio</span>
           <span class="badge-status badge-info">Doorstep</span>
         </div>
-        <div class="font-bold text-2xl sm:text-3xl text-[var(--text-primary)]">
-          67%
+        <div class="font-bold text-2xl sm:text-3xl text-[var(--text-primary)]" id="kpi-pickup-ratio">
+          --
         </div>
-        <p class="text-[11px] text-[var(--text-secondary)]">2 Doorstep · 1 Center</p>
+        <p class="text-[11px] text-[var(--text-secondary)]" id="kpi-pickup-detail">0 Doorstep · 0 Center</p>
       </div>
 
       <div class="clinical-card p-4 sm:p-5 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-mono text-[var(--text-muted)] uppercase font-bold">TAT SLA Compliance</span>
-          <span class="badge-status badge-success">Optimal</span>
+          <span class="text-[10px] font-mono text-[var(--text-muted)] uppercase font-bold">Certification Rate</span>
+          <span class="badge-status badge-success" id="kpi-sla-badge">Live</span>
         </div>
-        <div class="font-bold text-2xl sm:text-3xl text-[var(--color-success)]">
-          99.4%
+        <div class="font-bold text-2xl sm:text-3xl text-[var(--color-success)]" id="kpi-completion-rate">
+          --
         </div>
-        <p class="text-[11px] text-[var(--text-secondary)]">Avg TAT: 4.1 Hours</p>
+        <p class="text-[11px] text-[var(--text-secondary)]" id="kpi-completion-detail">0 Certified of 0 Orders</p>
       </div>
 
     </div>
@@ -191,11 +191,21 @@
           <p class="text-xs text-[var(--text-muted)]">Manage, inspect, and dispatch incoming laboratory orders.</p>
         </div>
 
-        <div class="relative w-full sm:w-72">
-          <input type="text" id="order-search" oninput="renderOrdersTable()" placeholder="Search patient, ID, barcode..." class="app-input has-icon-left text-xs" />
-          <svg class="w-3.5 h-3.5 input-icon-left pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 text-xs">
+            <button onclick="setDashFilter('all')" class="dash-f-btn px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] font-bold transition-all" data-filter="all">All</button>
+            <button onclick="setDashFilter('active')" class="dash-f-btn px-3 py-1.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)] font-medium transition-all" data-filter="active">Active</button>
+            <button onclick="setDashFilter('certified')" class="dash-f-btn px-3 py-1.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)] font-medium transition-all" data-filter="certified">Certified</button>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="order-search" oninput="renderOrdersTable()" placeholder="Search patient, ID, barcode..." class="app-input has-icon-left text-xs py-1.5" />
+            <svg class="w-3.5 h-3.5 input-icon-left pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <button onclick="loadDashboardData()" class="app-btn app-btn-outline px-3 py-1.5 text-xs rounded-full" title="Refresh live orders">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
         </div>
       </div>
 
@@ -227,6 +237,7 @@
   <script src="../js/shared.js"></script>
   <script>
     let orders = [];
+    let dashFilter = 'all';
 
     document.addEventListener('DOMContentLoaded', async () => {
       const user = LabStore.getCurrentUser();
@@ -234,6 +245,10 @@
         const adminNameEl = document.getElementById('admin-display-name');
         if (adminNameEl) adminNameEl.textContent = user.name;
       }
+      await loadDashboardData();
+    });
+
+    async function loadDashboardData() {
       try {
         orders = await LabStore.getOrders();
         let summary = null;
@@ -249,7 +264,19 @@
         console.error('Failed to load dashboard:', err);
         showToast('Error loading live laboratory data: ' + err.message, 'error');
       }
-    });
+    }
+
+    function setDashFilter(f) {
+      dashFilter = f;
+      document.querySelectorAll('.dash-f-btn').forEach(btn => {
+        if (btn.dataset.filter === f) {
+          btn.className = 'dash-f-btn px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] font-bold transition-all';
+        } else {
+          btn.className = 'dash-f-btn px-3 py-1.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)] font-medium transition-all';
+        }
+      });
+      renderOrdersTable();
+    }
 
     function calculateKpis(summary) {
       const totalRev = summary && summary.total_revenue !== undefined 
@@ -260,11 +287,29 @@
         ? summary.pending_bookings 
         : orders.filter(o => o.currentStage !== 'Results Certified' && o.currentStage !== 'Report Generated' && o.status !== 'Completed').length;
 
+      const totalCount = orders.length;
+      const homeCount = orders.filter(o => (o.type || '').toLowerCase().includes('home')).length;
+      const labCount = Math.max(0, totalCount - homeCount);
+      const homePct = totalCount > 0 ? Math.round((homeCount / totalCount) * 100) : 0;
+
+      const certifiedCount = orders.filter(o => o.isCertified || o.currentStage === 'Results Certified' || o.currentStage === 'Report Generated' || o.status === 'Completed').length;
+      const certPct = totalCount > 0 ? Math.round((certifiedCount / totalCount) * 100) : 0;
+
       const revEl = document.getElementById('kpi-revenue');
       if (revEl) revEl.textContent = `₹${Math.round(totalRev).toLocaleString()}`;
 
       const activeEl = document.getElementById('kpi-active');
-      if (activeEl) activeEl.textContent = `${activeCount} Samples`;
+      if (activeEl) activeEl.textContent = `${activeCount} ${activeCount === 1 ? 'Sample' : 'Samples'}`;
+
+      const pickupEl = document.getElementById('kpi-pickup-ratio');
+      if (pickupEl) pickupEl.textContent = `${homePct}%`;
+      const pickupDetailEl = document.getElementById('kpi-pickup-detail');
+      if (pickupDetailEl) pickupDetailEl.textContent = `${homeCount} Doorstep · ${labCount} Center`;
+
+      const compEl = document.getElementById('kpi-completion-rate');
+      if (compEl) compEl.textContent = `${certPct}%`;
+      const compDetailEl = document.getElementById('kpi-completion-detail');
+      if (compDetailEl) compDetailEl.textContent = `${certifiedCount} Certified of ${totalCount} Orders`;
     }
 
     function renderPipelineBreakdown() {
@@ -272,7 +317,12 @@
       grid.innerHTML = '';
 
       STAGES.forEach((stage, idx) => {
-        const count = orders.filter(o => o.currentStage === stage).length;
+        const count = orders.filter(o => {
+          if (stage === 'Results Certified') {
+            return o.currentStage === 'Results Certified' || o.currentStage === 'Report Generated' || o.status === 'Completed';
+          }
+          return o.currentStage === stage;
+        }).length;
         const col = document.createElement('div');
         col.className = 'p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-center space-y-1';
         col.innerHTML = `
@@ -284,12 +334,22 @@
       });
     }
 
+    function getAdminStageBadge(stage, status) {
+      if (stage === 'Results Certified' || stage === 'Report Generated' || status === 'Completed') return 'badge-success';
+      if (stage === 'Processing') return 'badge-warning';
+      if (stage === 'In-Transit' || stage === 'Sample Collected') return 'badge-info';
+      return 'badge-neutral';
+    }
+
     function renderOrdersTable() {
       const query = document.getElementById('order-search').value.toLowerCase().trim();
       const tbody = document.getElementById('orders-table-body');
       tbody.innerHTML = '';
 
       const filtered = orders.filter(o => {
+        const isDone = o.isCertified || o.currentStage === 'Results Certified' || o.currentStage === 'Report Generated' || o.status === 'Completed';
+        if (dashFilter === 'active' && isDone) return false;
+        if (dashFilter === 'certified' && !isDone) return false;
         if (!query) return true;
         return (
           o.id.toLowerCase().includes(query) ||
@@ -305,7 +365,8 @@
 
       filtered.forEach(o => {
         const tr = document.createElement('tr');
-        tr.className = 'border-b border-[var(--border)] hover:bg-[var(--surface-subtle)] transition-colors';
+        tr.className = 'border-b border-[var(--border)] hover:bg-[var(--surface-hover)] transition-colors';
+        const stageCls = getAdminStageBadge(o.currentStage, o.status);
 
         tr.innerHTML = `
           <td class="py-3 px-3 font-mono">
@@ -328,13 +389,13 @@
             <span class="text-[10px] ${o.paymentStatus === 'Success' ? 'text-[var(--color-success)]' : 'text-[var(--color-warning)]'} font-semibold">● ${o.paymentStatus}</span>
           </td>
           <td class="py-3 px-3">
-            <span class="badge-status ${o.currentStage === 'Results Certified' || o.currentStage === 'Report Generated' ? 'badge-success' : 'badge-neutral'}">
+            <span class="badge-status ${stageCls}">
               ${o.currentStage}
             </span>
           </td>
           <td class="py-3 px-3 text-right">
-            <a href="assign.html" class="app-btn app-btn-outline px-2.5 py-1 text-[11px]">
-              Dispatch →
+            <a href="assign.html?id=${encodeURIComponent(o.id)}" class="app-btn app-btn-outline app-btn-stage px-3 py-1 text-[11px] inline-flex items-center gap-1">
+              <span>Dispatch</span> →
             </a>
           </td>
         `;

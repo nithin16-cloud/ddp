@@ -283,6 +283,11 @@ def download_pdf_report(booking_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=f"Booking '{booking_id}' not found")
 
     results = db.query(ParameterResult).filter(ParameterResult.booking_id == booking_id).all()
+    if not results and not booking.is_certified:
+        raise HTTPException(
+            status_code=400,
+            detail="Diagnostic report is pending. Laboratory results have not been certified yet."
+        )
     diet_tips = get_dietary_recommendations(results)
     test_names = [item.test_name for item in booking.items]
 

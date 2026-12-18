@@ -260,6 +260,8 @@
   <script src="../js/shared.js"></script>
   <script>
     let orders = [];
+    let liveTechnicians = [];
+    let focusOrderId = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       const user = LabStore.getCurrentUser();
@@ -267,14 +269,30 @@
         const adminNameEl = document.getElementById('admin-display-name');
         if (adminNameEl) adminNameEl.textContent = user.name;
       }
+      const urlParams = new URLSearchParams(window.location.search);
+      focusOrderId = urlParams.get('id');
       await loadOrders();
     });
 
     async function loadOrders() {
       try {
-        orders = await LabStore.getOrders();
+        const [ordData, techData] = await Promise.all([
+          LabStore.getOrders(),
+          LabStore.getAnalyticsTechnicians().catch(() => [])
+        ]);
+        orders = ordData || [];
+        liveTechnicians = (Array.isArray(techData) && techData.length > 0)
+          ? techData
+          : TECHNICIANS;
         updateWorkloadMeters();
         renderDispatchTable();
+        if (focusOrderId) {
+          const targetRow = document.getElementById(`row-${focusOrderId}`);
+          if (targetRow) {
+            targetRow.classList.add('row-highlight-pulse');
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
       } catch (err) {
         console.error('Failed to load dispatch orders:', err);
         showToast('Error loading worklist: ' + err.message, 'error');
@@ -285,9 +303,7 @@
       const container = document.getElementById('station-load-telemetry');
       const active = orders.filter(o => o.currentStage !== 'Results Certified' && o.currentStage !== 'Report Generated' && o.status !== 'Completed');
       
-      const techList = (typeof TECHNICIANS !== 'undefined' && TECHNICIANS.length > 0)
-        ? TECHNICIANS
-        : [{ id: 'tech-1', name: 'Yashas', station: 'Station 1 - Central Diagnostics & Hematology' }];
+      const techList = liveTechnicians.length > 0 ? liveTechnicians : TECHNICIANS;
 
       if (container) {
         container.innerHTML = '';
@@ -342,6 +358,15 @@
         const curPhleb = o.assignedPhleb || o.phlebotomist || '';
         const curTech = o.assignedTech || o.technician || '';
 
+        const techOptionsList = liveTechnicians.length > 0 ? liveTechnicians : TECHNICIANS;
+        const stageBadgeCls = (o.currentStage === 'Results Certified' || o.currentStage === 'Report Generated' || o.status === 'Completed')
+          ? 'badge-success'
+          : o.currentStage === 'Processing'
+          ? 'badge-warning'
+          : (o.currentStage === 'Sample Collected' || o.currentStage === 'In-Transit')
+          ? 'badge-info'
+          : 'badge-neutral';
+
         tr.innerHTML = `
           <td class="py-3 px-3">
             <span class="font-bold text-[var(--text-primary)] block font-mono text-xs">${o.id}</span>
@@ -367,16 +392,16 @@
           <td class="py-3 px-3">
             <select id="tech-sel-${o.id}" onchange="updateTech('${o.id}', this.value)" class="app-input text-xs py-1.5 font-bold transition-all">
               <option value="" ${!curTech ? 'selected' : ''}>Unassigned</option>
-              ${TECHNICIANS.map(t => `<option value="${t.name}" ${curTech.includes(t.name.split(' ')[0]) ? 'selected' : ''}>${t.name}</option>`).join('')}
+              ${techOptionsList.map(t => `<option value="${t.name}" ${curTech && curTech.toLowerCase().includes(t.name.split(' ')[0].toLowerCase()) ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </td>
           <td class="py-3 px-3 font-mono">
-            <span class="badge-status ${o.currentStage === 'Results Certified' || o.currentStage === 'Report Generated' ? 'badge-success' : 'badge-neutral'}">
+            <span class="badge-status ${stageBadgeCls}">
               ${o.currentStage}
             </span>
           </td>
           <td class="py-3 px-3 text-right">
-            <button onclick="showToast('Dispatch verified for ${o.id}', 'success')" class="app-btn app-btn-outline px-3 py-1.5 text-[11px]">
+            <button onclick="confirmDispatchRow('${o.id}')" class="app-btn app-btn-stage app-btn-stage-collect px-3 py-1.5 text-[11px]">
               Save
             </button>
           </td>
@@ -452,6 +477,15 @@
         console.error('Assign phleb error:', err);
         showToast(`Failed to assign phlebotomist: ${err.message}`, 'error');
       }
+    }
+
+    function confirmDispatchRow(orderId) {
+      const row = document.getElementById(`row-${orderId}`);
+      if (row) {
+        row.classList.add('row-highlight-pulse');
+        setTimeout(() => row.classList.remove('row-highlight-pulse'), 1400);
+      }
+      showToast(`Dispatch verified for ${orderId}`, 'success');
     }
 
     async function updateTech(orderId, val) {

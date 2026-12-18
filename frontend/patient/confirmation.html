@@ -194,7 +194,7 @@
           <span>Track Specimen Live</span>
         </button>
 
-        <a href="reports.html" class="app-btn app-btn-secondary text-xs py-2.5 font-semibold justify-center">
+        <a id="btn-view-reports" href="reports.html" class="app-btn app-btn-secondary text-xs py-2.5 font-semibold justify-center">
           <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>View Reports</span>
         </a>
@@ -263,6 +263,10 @@
 
       // Populate confirmation UI
       document.getElementById('conf-order-id').textContent = activeBooking.id;
+      const viewReportsBtn = document.getElementById('btn-view-reports');
+      if (viewReportsBtn && activeBooking.id) {
+        viewReportsBtn.href = `reports.html?id=${encodeURIComponent(activeBooking.id)}`;
+      }
       document.getElementById('conf-patient-name').textContent = activeBooking.patient_name || activeBooking.patientName || 'Patient';
       document.getElementById('conf-patient-demographics').textContent = `${activeBooking.patient_age || activeBooking.patientAge || 30} yrs · ${activeBooking.patient_gender || activeBooking.patientGender || 'Adult'}`;
       document.getElementById('conf-slot-time').textContent = activeBooking.time_slot || activeBooking.timeSlot || '08:30 AM - 10:00 AM';

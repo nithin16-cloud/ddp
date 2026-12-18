@@ -68,7 +68,7 @@ const PHLEBOTOMISTS = [
 ];
 
 const TECHNICIANS = [
-  { id: 'tech-1', name: 'Clinical Technologist', role: 'technician', station: 'Central Diagnostics & Hematology' }
+  { id: 'tech-1', name: 'Lead Technologist (Yashas Rao)', role: 'technician', station: 'Station 1 - Central Diagnostics & Hematology' }
 ];
 
 /**
@@ -1310,7 +1310,7 @@ function initResponsiveMobileNav() {
       const hamburger = document.createElement('button');
       hamburger.id = 'mobile-menu-btn';
       hamburger.type = 'button';
-      hamburger.className = 'md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors border border-slate-200';
+      hamburger.className = 'md:hidden p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] transition-colors border border-[var(--border)]';
       hamburger.setAttribute('aria-label', 'Toggle Mobile Menu');
       hamburger.innerHTML = `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>`;
       hamburger.onclick = toggleMobileDrawer;

@@ -81,12 +81,12 @@
           </svg>
         </button>
 
-        <button onclick="downloadOfficialPdf()" class="app-btn app-btn-primary" title="Download official certified PDF">
+        <button id="btn-download-pdf" onclick="downloadOfficialPdf()" class="app-btn app-btn-primary hidden" title="Download official certified PDF">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span class="hidden sm:inline">Official PDF</span>
         </button>
 
-        <button onclick="window.print()" class="app-btn app-btn-outline hidden sm:inline-flex" title="Print report">
+        <button id="btn-print-report" onclick="window.print()" class="app-btn app-btn-outline hidden" title="Print report">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
           <span>Print</span>
         </button>
@@ -101,17 +101,46 @@
   <!-- MAIN REPORT SHEET -->
   <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full">
     
-    <!-- NOT READY BANNER -->
-    <div id="not-ready-alert" class="hidden bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl p-4 mb-5 text-center no-print">
-      <div class="flex items-center justify-center gap-2 text-[var(--accent)] font-semibold text-xs">
-        <svg class="w-4 h-4 animate-spin text-[var(--accent)]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-        <span>Sample Analysis in Progress: Previewing Preliminary Template</span>
+    <!-- PENDING REPORT CARD (Shown when results are not yet submitted/certified) -->
+    <div id="not-ready-alert" class="hidden clinical-card p-6 sm:p-10 text-center space-y-5 max-w-2xl mx-auto no-print">
+      <div class="w-12 h-12 mx-auto rounded-full bg-[var(--warning-bg)] text-[var(--warning-text)] border border-[var(--warning-border)] flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
       </div>
-      <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Lab Technologist is validating observed analyte readings on the analyzer workstation.</p>
+      <div class="space-y-1.5">
+        <span class="badge-status badge-warning text-[10px] font-mono uppercase">Report Pending</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">Results Are Pending</h1>
+        <p class="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+          Your diagnostic report will appear here once the laboratory technologist completes sample analysis and certifies your values.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left p-4 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs">
+        <div>
+          <span class="text-[10px] font-mono uppercase text-[var(--text-muted)] block">Order ID</span>
+          <span id="pending-order-id" class="font-mono font-bold text-[var(--text-primary)]">--</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono uppercase text-[var(--text-muted)] block">Current Stage</span>
+          <span id="pending-order-stage" class="font-semibold text-[var(--accent)]">Booked</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono uppercase text-[var(--text-muted)] block">Selected Tests</span>
+          <span id="pending-order-tests" class="font-medium text-[var(--text-primary)] block truncate">--</span>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <a id="pending-track-link" href="tracking.html" class="app-btn app-btn-primary text-xs px-5 py-2.5 font-semibold w-full sm:w-auto justify-center">
+          <span>Track Specimen Status</span>
+        </a>
+        <a href="catalog.html" class="app-btn app-btn-outline text-xs px-5 py-2.5 font-semibold w-full sm:w-auto justify-center">
+          <span>Back to Catalog</span>
+        </a>
+      </div>
     </div>
 
     <!-- OFFICIAL REPORT SHEET -->
-    <div class="report-sheet clinical-card p-5 sm:p-10 space-y-6 sm:space-y-8 relative">
+    <div id="official-report-sheet" class="report-sheet clinical-card p-5 sm:p-10 space-y-6 sm:space-y-8 relative hidden">
       
       <!-- CLINIC HEADER (With Single-Color Monochrome Logo for Clinical Pathology & Print Compliance) -->
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-5 pb-5 border-b border-[var(--border)]">
@@ -332,12 +361,18 @@
       }
       const urlParams = new URLSearchParams(window.location.search);
       const queryId = urlParams.get('id') || LabStore.getActiveOrderId();
+      const user = LabStore.getCurrentUser();
       try {
         if (queryId) {
           activeOrder = await LabStore.getOrderById(queryId);
         }
         if (!activeOrder) {
-          activeOrder = await LabStore.getActiveOrder();
+          if (user && user.role === 'patient' && user.email) {
+            const myOrders = await LabStore.getOrders({ email: user.email });
+            activeOrder = (myOrders && myOrders.length > 0) ? myOrders[0] : null;
+          } else {
+            activeOrder = await LabStore.getActiveOrder();
+          }
         }
       } catch (e) {
         console.warn('Failed to fetch active order:', e);
@@ -345,20 +380,24 @@
       }
 
       if (!activeOrder) {
-        showToast('No active report selected. Redirecting to test catalog...', 'warning');
+        showToast('No active booking found. Redirecting to test catalog...', 'warning');
         setTimeout(() => { window.location.href = 'catalog.html'; }, 800);
         return;
       }
+
+      let isCertifiedReport = Boolean(activeOrder.isCertified);
 
       // Try to load full report from backend API
       try {
         const reportData = await LabStore.getReport(activeOrder.id);
         if (reportData && reportData.cryptographic_verification) {
           currentReportHash = reportData.cryptographic_verification.sha256_hash;
+          isCertifiedReport = Boolean(reportData.cryptographic_verification.is_certified) || isCertifiedReport;
           if (reportData.order) {
             activeOrder.currentStage = reportData.order.stage || activeOrder.currentStage;
           }
           if (reportData.results && reportData.results.length > 0) {
+            activeOrder.results = activeOrder.results || {};
             reportData.results.forEach(r => {
               activeOrder.results[r.key] = r.observed_value;
             });
@@ -368,18 +407,49 @@
         console.warn('Could not fetch report via API, using active order object:', err.message);
       }
 
+      const hasSubmittedResults = activeOrder.results && Object.keys(activeOrder.results).length > 0;
+      const isReportReady = isCertifiedReport || (
+        (activeOrder.currentStage === 'Report Generated' || activeOrder.currentStage === 'Results Certified' || activeOrder.currentStage === 'Completed')
+        && hasSubmittedResults
+      );
+
+      const pendingCard = document.getElementById('not-ready-alert');
+      const reportSheet = document.getElementById('official-report-sheet');
+      const pdfBtn = document.getElementById('btn-download-pdf');
+      const printBtn = document.getElementById('btn-print-report');
+
+      if (!isReportReady) {
+        if (reportSheet) reportSheet.classList.add('hidden');
+        if (pdfBtn) pdfBtn.classList.add('hidden');
+        if (printBtn) {
+          printBtn.classList.add('hidden');
+          printBtn.classList.remove('sm:inline-flex');
+        }
+        document.getElementById('pending-order-id').textContent = activeOrder.id;
+        document.getElementById('pending-order-stage').textContent = activeOrder.currentStage || 'Booked';
+        document.getElementById('pending-order-tests').textContent = (activeOrder.testNames && activeOrder.testNames.length > 0)
+          ? activeOrder.testNames.join(', ')
+          : 'Diagnostic Panel';
+        const trackLink = document.getElementById('pending-track-link');
+        if (trackLink) trackLink.href = `tracking.html?id=${encodeURIComponent(activeOrder.id)}`;
+        if (pendingCard) pendingCard.classList.remove('hidden');
+        return;
+      }
+
+      if (pendingCard) pendingCard.classList.add('hidden');
+      if (reportSheet) reportSheet.classList.remove('hidden');
+      if (pdfBtn) pdfBtn.classList.remove('hidden');
+      if (printBtn) {
+        printBtn.classList.remove('hidden');
+        printBtn.classList.add('sm:inline-flex');
+      }
+
       document.getElementById('rep-sample-id').textContent = `ID: ${activeOrder.id}`;
       document.getElementById('rep-barcode').textContent = activeOrder.sampleTubeBarcode || 'BC89410982';
       document.getElementById('rep-date').textContent = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       document.getElementById('rep-patient-name').textContent = activeOrder.patientName;
       document.getElementById('rep-patient-demog').textContent = `${activeOrder.patientAge || 29} Yrs / ${activeOrder.patientGender || 'Male'}`;
       document.getElementById('rep-collection-type').textContent = activeOrder.type;
-
-      if (activeOrder.currentStage !== 'Report Generated' && activeOrder.currentStage !== 'Results Certified' && activeOrder.currentStage !== 'Completed') {
-        document.getElementById('not-ready-alert').classList.remove('hidden');
-      } else {
-        document.getElementById('not-ready-alert').classList.add('hidden');
-      }
 
       renderReportPanels();
       renderDietAdvice();
@@ -533,10 +603,22 @@
         let paramsHtml = '';
         if (test.parameters && test.parameters.length > 0) {
           test.parameters.forEach(p => {
-            const observedVal = (activeOrder.results && activeOrder.results[p.key] !== undefined)
-              ? activeOrder.results[p.key]
-              : p.defaultVal;
-
+            const hasVal = activeOrder.results && activeOrder.results[p.key] !== undefined && activeOrder.results[p.key] !== null;
+            if (!hasVal) {
+              paramsHtml += `
+                <tr class="border-b border-[var(--border)]">
+                  <td class="py-3 px-3.5">
+                    <span class="font-bold text-[var(--text-primary)] block text-xs">${p.label}</span>
+                  </td>
+                  <td class="py-3 px-3.5 font-mono text-xs text-[var(--text-muted)]">Pending</td>
+                  <td class="py-3 px-3.5 font-mono text-xs text-[var(--text-secondary)] font-medium">${p.min} - ${p.max} ${p.unit}</td>
+                  <td class="py-3 px-3.5"><span class="badge-status badge-warning">Pending</span></td>
+                  <td class="py-3 px-3.5 text-[11px] text-[var(--text-muted)]">Awaiting analysis</td>
+                </tr>
+              `;
+              return;
+            }
+            const observedVal = activeOrder.results[p.key];
             const evalResult = evaluateParameter(observedVal, p.min, p.max);
 
             paramsHtml += `

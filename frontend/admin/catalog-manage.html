@@ -111,13 +111,17 @@
         <p class="text-xs text-[var(--text-secondary)] mt-0.5">Configure pathology panels, retail pricing tariffs, turnaround intervals, and biological reference ranges.</p>
       </div>
 
-      <div class="w-full sm:w-72">
-        <div class="relative w-full">
+      <div class="flex items-center gap-2.5 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-64">
           <input type="text" id="crud-search" oninput="renderTable()" placeholder="Search test name or category..." class="app-input has-icon-left text-xs" />
           <svg class="w-3.5 h-3.5 input-icon-left pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
         </div>
+        <button type="button" onclick="openModal()" class="app-btn app-btn-primary text-xs px-4 py-2.5 shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Add Test</span>
+        </button>
       </div>
     </div>
 
@@ -301,9 +305,11 @@
             ${t.fasting ? '<span class="badge-status badge-warning">Fasting (12h)</span>' : '<span class="text-[var(--text-muted)]">No</span>'}
           </td>
           <td class="py-3 px-3 font-mono font-bold text-[var(--text-primary)] text-sm">₹${t.price}</td>
-          <td class="py-3 px-3 text-right space-x-3">
-            <button onclick="editTest('${t.id}')" class="text-[var(--accent)] hover:text-[var(--accent-hover)] font-bold transition-colors">Edit</button>
-            <button onclick="deleteTest('${t.id}')" class="text-[var(--color-danger)] hover:underline font-bold transition-colors">Delete</button>
+          <td class="py-3 px-3 text-right">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button onclick="editTest('${t.id}')" class="app-btn app-btn-outline app-btn-stage px-3 py-1 text-[11px]">Edit</button>
+              <button onclick="deleteTest('${t.id}')" class="app-btn app-btn-danger app-btn-stage px-3 py-1 text-[11px]">Delete</button>
+            </div>
           </td>
         `;
 

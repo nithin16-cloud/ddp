@@ -20,6 +20,7 @@ html[data-theme="light"] {
   --surface-raised:       #ffffff;
   --surface-subtle:       #f1f5f9;
   --surface-hover:        #f8fafc;
+  --surface-blur:         rgba(255, 255, 255, 0.88);
 
   /* ── Borders ────────────────────────────────────────────────────────── */
   --border:               #e2e8f0;
@@ -84,6 +85,24 @@ html[data-theme="light"] {
   --logo-mid:             #0d9488;
   --logo-dark:            #0f766e;
   --logo-shadow:          rgba(15, 23, 42, 0.08);
+
+  /* ── Semantic Color Aliases ────────────────────────────────────────── */
+  --color-success:        var(--success);
+  --color-success-bg:     var(--success-bg);
+  --color-success-text:   var(--success-text);
+  --color-success-border: var(--success-border);
+  --color-warning:        var(--warning);
+  --color-warning-bg:     var(--warning-bg);
+  --color-warning-text:   var(--warning-text);
+  --color-warning-border: var(--warning-border);
+  --color-danger:         var(--danger);
+  --color-danger-bg:      var(--danger-bg);
+  --color-danger-text:    var(--danger-text);
+  --color-danger-border:  var(--danger-border);
+  --color-info:           var(--info);
+  --color-info-bg:        var(--info-bg);
+  --color-info-text:      var(--info-text);
+  --color-info-border:    var(--info-border);
 }
 
 html[data-theme="dark"] {
@@ -95,6 +114,7 @@ html[data-theme="dark"] {
   --surface-raised:       #172033;
   --surface-subtle:       #131b2e;
   --surface-hover:        #17223b;
+  --surface-blur:         rgba(15, 23, 42, 0.88);
 
   /* ── Borders ────────────────────────────────────────────────────────── */
   --border:               #1e293b;
@@ -159,6 +179,24 @@ html[data-theme="dark"] {
   --logo-mid:             #14b8a6;
   --logo-dark:            #0d9488;
   --logo-shadow:          rgba(0, 0, 0, 0.35);
+
+  /* ── Semantic Color Aliases ────────────────────────────────────────── */
+  --color-success:        var(--success);
+  --color-success-bg:     var(--success-bg);
+  --color-success-text:   var(--success-text);
+  --color-success-border: var(--success-border);
+  --color-warning:        var(--warning);
+  --color-warning-bg:     var(--warning-bg);
+  --color-warning-text:   var(--warning-text);
+  --color-warning-border: var(--warning-border);
+  --color-danger:         var(--danger);
+  --color-danger-bg:      var(--danger-bg);
+  --color-danger-text:    var(--danger-text);
+  --color-danger-border:  var(--danger-border);
+  --color-info:           var(--info);
+  --color-info-bg:        var(--info-bg);
+  --color-info-text:      var(--info-text);
+  --color-info-border:    var(--info-border);
 }
 
 /* ── Typography & Sizing Scales (Shared across themes) ────────────────── */
@@ -555,20 +593,74 @@ body.modal-open {
   box-shadow: var(--shadow-sm);
 }
 
-/* Secondary Button (Outline on Surface) */
+/* Secondary / Outline Button (High-Contrast in Light & Dark Modes) */
 .app-btn-secondary,
+.app-btn-outline,
 .app-btn-glass {
   background-color: var(--surface);
   color: var(--text-primary) !important;
-  border-color: var(--border);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-xs);
 }
 
 .app-btn-secondary:hover,
+.app-btn-outline:hover,
 .app-btn-glass:hover {
-  background-color: var(--surface-subtle);
-  border-color: var(--border-strong);
-  color: var(--text-primary) !important;
+  background-color: var(--accent-subtle);
+  border-color: var(--accent);
+  color: var(--accent-text) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.app-btn:active {
+  transform: scale(0.98);
+}
+
+/* Highlighted Clinical Action Pill Buttons (Technician Queue & Stage Steps) */
+.app-btn-stage {
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.app-btn-stage-collect {
+  background-color: var(--accent-subtle);
+  color: var(--accent-text) !important;
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px rgba(13, 148, 136, 0.12);
+}
+
+.app-btn-stage-collect:hover {
+  background-color: var(--accent);
+  color: var(--accent-contrast) !important;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-btn-stage-transit {
+  background-color: var(--info-bg);
+  color: var(--info-text) !important;
+  border-color: var(--info-border);
+}
+
+.app-btn-stage-transit:hover {
+  background-color: var(--info);
+  color: #ffffff !important;
+  border-color: var(--info);
+}
+
+.app-btn-stage-lab {
+  background-color: var(--warning-bg);
+  color: var(--warning-text) !important;
+  border-color: var(--warning-border);
+}
+
+.app-btn-stage-lab:hover {
+  background-color: var(--warning);
+  color: #ffffff !important;
+  border-color: var(--warning);
 }
 
 /* Danger Button */
@@ -761,11 +853,41 @@ input[type="checkbox"] {
   border: 1px solid var(--info-border);
 }
 
-.badge-critical {
+.badge-critical,
+.badge-danger {
   background-color: var(--danger-bg);
   color: var(--danger-text);
   border: 1px solid var(--danger-border);
   font-weight: 700;
+}
+
+.badge-success {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+}
+
+.badge-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+}
+
+.badge-info {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+  border: 1px solid var(--info-border);
+}
+
+.badge-neutral {
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+}
+
+.row-highlight-pulse {
+  background-color: var(--accent-subtle) !important;
+  transition: background-color 0.6s ease;
 }
 
 /* Tube Badges */

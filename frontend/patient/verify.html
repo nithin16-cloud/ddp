@@ -175,30 +175,39 @@
         }
       }
 
+      const isPendingCert = verification && verification.verification_status === 'UNCERTIFIED_REPORT_PENDING_APPROVAL';
       const isAuthentic = verification ? verification.is_authentic : (order.isCertified && Boolean(order.reportHash));
       const patientName = verification ? verification.patient_name : order.patientName;
-      const certifiedHash = verification ? verification.sha256_hash : (order.reportHash || 'Pending Certification');
-      const certifiedDate = verification ? (verification.certified_at || 'Certified by Pathologist') : (order.certifiedAt || 'Certified');
+      const certifiedHash = isPendingCert ? 'Pending Laboratory Certification' : (verification ? verification.sha256_hash : (order.reportHash || 'Pending Certification'));
+      const certifiedDate = isPendingCert ? 'Pending' : (verification ? (verification.certified_at || 'Certified by Pathologist') : (order.certifiedAt || 'Certified'));
       const testList = verification ? (verification.tests || []) : (order.testNames || []);
       const barcode = order ? (order.sampleTubeBarcode || 'BC-VERIFIED') : `BC-${inputId.replace('ORD-', '')}`;
 
+      const cardBorder = isAuthentic ? 'border-[var(--color-success)]' : (isPendingCert ? 'border-[var(--warning-border)]' : 'border-[var(--color-danger)]');
+      const badgeBg = isAuthentic ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]' : (isPendingCert ? 'bg-[var(--warning-bg)] text-[var(--warning-text)]' : 'bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]');
+      const labelTxt = isAuthentic ? 'text-[var(--color-success-text)]' : (isPendingCert ? 'text-[var(--warning-text)]' : 'text-[var(--color-danger-text)]');
+      const statusEyebrow = isAuthentic ? 'OFFICIAL VERIFICATION PASS' : (isPendingCert ? 'PENDING PATHOLOGY CERTIFICATION' : 'INTEGRITY MISMATCH WARNING');
+      const statusHeading = isAuthentic ? 'Authentic Certified Report' : (isPendingCert ? 'Report Pending — Analysis In Progress' : 'Altered or Modified Report');
+
       container.innerHTML = `
-        <div class="clinical-card p-6 sm:p-8 space-y-6 border ${isAuthentic ? 'border-[var(--color-success)]' : 'border-[var(--color-danger)]'}">
+        <div class="clinical-card p-6 sm:p-8 space-y-6 border ${cardBorder}">
           
           <!-- Top Badge & Watermark -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg ${isAuthentic ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]' : 'bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]'} flex items-center justify-center font-bold shrink-0">
+              <div class="w-10 h-10 rounded-lg ${badgeBg} flex items-center justify-center font-bold shrink-0">
                 ${isAuthentic 
                   ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' 
+                  : isPendingCert
+                  ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
                   : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>'}
               </div>
               <div>
-                <span class="text-[10px] font-mono uppercase font-bold tracking-wider ${isAuthentic ? 'text-[var(--color-success-text)]' : 'text-[var(--color-danger-text)]'} block">
-                  ${isAuthentic ? 'OFFICIAL VERIFICATION PASS' : 'INTEGRITY MISMATCH WARNING'}
+                <span class="text-[10px] font-mono uppercase font-bold tracking-wider ${labelTxt} block">
+                  ${statusEyebrow}
                 </span>
                 <h2 class="font-bold text-lg text-[var(--text-primary)] mt-0.5">
-                  ${isAuthentic ? 'Authentic Certified Report' : 'Altered or Modified Report'}
+                  ${statusHeading}
                 </h2>
               </div>
             </div>

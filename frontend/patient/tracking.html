@@ -284,7 +284,7 @@
       document.getElementById('order-title').textContent = `Specimen Tracking: ${activeOrder.id}`;
       document.getElementById('tube-barcode').textContent = activeOrder.sampleTubeBarcode || 'BC89410982';
       document.getElementById('order-tests-summary').textContent = `Investigation Panels: ${(activeOrder.testNames || []).join(', ')}`;
-      document.getElementById('phleb-name').textContent = activeOrder.phlebotomist || 'Kiran Kumar';
+      document.getElementById('phleb-name').textContent = activeOrder.phlebotomist || 'Pending Assignment';
       document.getElementById('tech-name').textContent = activeOrder.technician || 'Clinical Technologist';
 
       if (activeOrder.temperatureTelemetry) {

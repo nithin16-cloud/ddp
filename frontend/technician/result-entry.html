@@ -147,10 +147,15 @@
           <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--color-danger)]"></span> Critical Flag</span>
         </div>
 
-        <button type="submit" class="w-full sm:w-auto app-btn app-btn-primary py-3 text-xs">
-          <span>Finalize &amp; Compile Official Report</span>
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-        </button>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <a href="queue.html" class="app-btn app-btn-outline py-2.5 px-4 text-xs">
+            ← Back to Queue
+          </a>
+          <button type="submit" id="btn-finalize-results" class="flex-1 sm:flex-none app-btn app-btn-primary py-2.5 px-5 text-xs">
+            <span>Finalize &amp; Publish Results</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+          </button>
+        </div>
       </div>
 
     </form>
@@ -315,22 +320,33 @@
 
       const notes = document.getElementById('tech-notes') ? document.getElementById('tech-notes').value : null;
 
+      const btnSubmit = document.getElementById('btn-finalize-results');
+      const origHtml = btnSubmit ? btnSubmit.innerHTML : '';
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = `<svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Certifying Results...</span>`;
+      }
+
       try {
         const currentStage = (activeOrder.currentStage || activeOrder.current_stage || '').toLowerCase();
-        if (!currentStage.includes('processing') && !currentStage.includes('transit') && !currentStage.includes('collected') && !currentStage.includes('report')) {
+        if (!currentStage.includes('processing') && !currentStage.includes('transit') && !currentStage.includes('collected') && !currentStage.includes('report') && !currentStage.includes('certified')) {
           await LabStore.advanceBookingStage(activeOrder.id, 'Processing');
         }
 
         await LabStore.submitResults(activeOrder.id, resultsArray, notes);
         await LabStore.certifyReport(activeOrder.id);
 
-        showToast('Analyte results finalized. Cryptographic medical report certified.', 'success');
+        showToast('Analyte results saved & certified. Returning to Specimen Queue...', 'success');
 
         setTimeout(() => {
-          window.location.href = `../patient/reports.html?id=${encodeURIComponent(activeOrder.id)}`;
-        }, 500);
+          window.location.href = 'queue.html';
+        }, 800);
       } catch (err) {
         console.error('Finalize error:', err);
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = origHtml;
+        }
         showToast(`Failed to finalize results: ${err.message}`, 'error');
       }
     }
